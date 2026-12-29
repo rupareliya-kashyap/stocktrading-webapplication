@@ -1,6 +1,6 @@
 package com.pirimid.interns.stocktrading.controller;
 
-import com.pirimid.interns.stocktrading.DTO.user.CeateUserRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserAddFundsRequestDTO;
@@ -28,9 +28,9 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody @Valid CeateUserRequestDTO request) {
-        User user = userService.createUser(request.username(), request.password());
-        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponseDTO.from(user));
+    public ResponseEntity<UserResponseDTO> createUser(@RequestBody @Valid CreateUserRequestDTO request) {
+        UserResponseDTO response = userService.createUser(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{userId}")
