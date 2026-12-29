@@ -7,6 +7,8 @@ import com.pirimid.interns.stocktrading.DTO.user.UserAddFundsRequestDTO;
 import com.pirimid.interns.stocktrading.model.User;
 import com.pirimid.interns.stocktrading.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,20 +28,20 @@ public class UserController {
     }
 
     @PostMapping
-    public UserResponseDTO createUser(@RequestBody @Valid CeateUserRequestDTO request) {
+    public ResponseEntity<UserResponseDTO> createUser(@RequestBody @Valid CeateUserRequestDTO request) {
         User user = userService.createUser(request.username(), request.password());
-        return UserResponseDTO.from(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(UserResponseDTO.from(user));
     }
 
     @GetMapping("/{userId}")
-    public UserDTO getUser(@PathVariable UUID userId) {
+    public ResponseEntity<UserDTO> getUser(@PathVariable UUID userId) {
         User user = userService.findById(userId);
-        return UserDTO.from(user);
+        return ResponseEntity.ok(UserDTO.from(user));
     }
 
     @PostMapping("/funds")
-    public UserResponseDTO addFunds(@RequestBody @Valid UserAddFundsRequestDTO request) {
+    public ResponseEntity<UserResponseDTO> addFunds(@RequestBody @Valid UserAddFundsRequestDTO request) {
         User user = userService.addFunds(request.userId(), request.amount());
-        return UserResponseDTO.from(user);
+        return ResponseEntity.ok(UserResponseDTO.from(user));
     }
 }
