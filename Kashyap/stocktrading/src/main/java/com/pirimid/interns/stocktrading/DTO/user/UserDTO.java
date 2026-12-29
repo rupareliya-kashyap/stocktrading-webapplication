@@ -1,4 +1,4 @@
-package com.pirimid.interns.stocktrading.DTO;
+package com.pirimid.interns.stocktrading.DTO.user;
 
 import com.pirimid.interns.stocktrading.model.Holding;
 import com.pirimid.interns.stocktrading.model.Order;

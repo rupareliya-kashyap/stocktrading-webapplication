@@ -1,4 +1,4 @@
-package com.pirimid.interns.stocktrading.DTO;
+package com.pirimid.interns.stocktrading.DTO.user;
 
 import java.math.BigDecimal;
 import java.util.UUID;
