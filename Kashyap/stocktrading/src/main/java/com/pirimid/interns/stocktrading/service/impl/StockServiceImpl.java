@@ -1,5 +1,7 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
+import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.model.User;
 import com.pirimid.interns.stocktrading.repository.StockRepository;
@@ -22,8 +24,8 @@ public class StockServiceImpl implements StockService {
 
     @Override
     @Transactional
-    public Stock createStock(String stockCode, String company, String category) {
-        Stock stock = new Stock(stockCode, company, category);
+    public Stock createStock(CreateStockRequestDTO request) {
+        Stock stock = CreateStockRequestDTO.to(request);
         return stockRepository.save(stock);
     }
 

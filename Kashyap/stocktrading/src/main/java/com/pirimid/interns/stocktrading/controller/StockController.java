@@ -27,7 +27,7 @@ public class StockController {
 
     @PostMapping
     public ResponseEntity<Stock> createStock(@RequestBody @Valid CreateStockRequestDTO request) {
-        Stock createdStock = stockService.createStock(request.stockCode(), request.company(), request.category());
+        Stock createdStock = stockService.createStock(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdStock);
     }
 
