@@ -1,4 +1,4 @@
-package com.pirimid.interns.stocktradingapp;
+package com.pirimid.interns.stocktrading;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
