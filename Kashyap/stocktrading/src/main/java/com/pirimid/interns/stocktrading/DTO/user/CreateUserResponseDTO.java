@@ -6,9 +6,9 @@ import com.pirimid.interns.stocktrading.model.User;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record UserResponseDTO(UUID userId, String username, BigDecimal funds, Status status) {
-    public static UserResponseDTO from (User user) {
-        return new UserResponseDTO(
+public record CreateUserResponseDTO(UUID userId, String username, BigDecimal funds, Status status) {
+    public static CreateUserResponseDTO from (User user) {
+        return new CreateUserResponseDTO(
                 user.getUserId(),
                 user.getUsername(),
                 user.getFunds(),
