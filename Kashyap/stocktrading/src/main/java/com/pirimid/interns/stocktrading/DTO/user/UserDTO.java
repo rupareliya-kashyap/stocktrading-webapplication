@@ -10,6 +10,7 @@ import com.pirimid.interns.stocktrading.model.payments.PaymentProvider;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public record UserDTO(
@@ -61,13 +62,15 @@ public record UserDTO(
     public record PaymentProviderSummaryDTO(
             UUID id,
             String type,
-            Status status
+            Status status,
+            Map<String, String> details
     ) {
         public static PaymentProviderSummaryDTO from(PaymentProvider provider) {
             return new PaymentProviderSummaryDTO(
                     provider.getId(),
                     provider.getClass().getSimpleName(),
-                    provider.getStatus()
+                    provider.getStatus(),
+                    provider.getDetails()
             );
         }
     }

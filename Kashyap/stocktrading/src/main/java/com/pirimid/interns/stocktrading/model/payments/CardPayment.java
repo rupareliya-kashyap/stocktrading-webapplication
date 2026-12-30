@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Entity
 @Table(name = "card_payments")
@@ -43,5 +44,14 @@ public class CardPayment extends PaymentProvider {
 
     @Override
     public boolean withdraw(BigDecimal amount) { /* ... */ return true; }
+
+    @Override
+    public Map<String, String> getDetails() {
+        return Map.of(
+                "cardNumber", cardNumber,
+                "expiryMonth", expiryMonth,
+                "expiryYear", expiryYear
+        );
+    }
 }
 

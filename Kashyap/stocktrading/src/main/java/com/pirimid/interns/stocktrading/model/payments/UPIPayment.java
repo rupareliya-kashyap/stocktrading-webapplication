@@ -1,6 +1,5 @@
 package com.pirimid.interns.stocktrading.model.payments;
 
-import com.pirimid.interns.stocktrading.model.Status;
 import com.pirimid.interns.stocktrading.model.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @Entity
 @Table(name = "upi_payments")
@@ -17,15 +17,11 @@ import java.math.BigDecimal;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UPIPayment extends PaymentProvider {
     @Column(nullable = false)
-    private String customerUpiId;
+    private String upiId;
 
-    @Column(nullable = false)
-    private String merchantUpiId;
-
-    public UPIPayment(User user, String customerUpiId, String merchantUpiId) {
+    public UPIPayment(User user, String upiId) {
         this.setUser(user);
-        this.customerUpiId = customerUpiId;
-        this.merchantUpiId = merchantUpiId;
+        this.upiId = upiId;
     }
 
     @Override
@@ -33,5 +29,10 @@ public class UPIPayment extends PaymentProvider {
 
     @Override
     public boolean withdraw(BigDecimal amount) { /* ... */ return true; }
+
+    @Override
+    public Map<String, String> getDetails() {
+        return Map.of("upiId", upiId);
+    }
 }
 
