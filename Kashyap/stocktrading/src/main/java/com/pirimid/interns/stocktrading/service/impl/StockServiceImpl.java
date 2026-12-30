@@ -1,25 +1,21 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
 import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
-import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.model.Stock;
-import com.pirimid.interns.stocktrading.model.User;
 import com.pirimid.interns.stocktrading.repository.StockRepository;
-import com.pirimid.interns.stocktrading.repository.UserRepository;
 import com.pirimid.interns.stocktrading.service.StockService;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
 public class StockServiceImpl implements StockService {
     private final StockRepository stockRepository;
-    private final UserRepository userRepository;
 
-    public StockServiceImpl(StockRepository stockRepository, UserRepository userRepository) {
+    public StockServiceImpl(StockRepository stockRepository) {
         this.stockRepository = stockRepository;
-        this.userRepository = userRepository;
     }
 
     @Override
@@ -31,13 +27,13 @@ public class StockServiceImpl implements StockService {
 
     @Override
     public Stock findById(UUID stockId) {
-        return stockRepository.findById(stockId).
-                orElseThrow(() -> new RuntimeException("Stock Not Found"));
+        return stockRepository.findById(stockId)
+                .orElseThrow(() -> new RuntimeException("Stock Not Found"));
     }
 
     @Override
     public Stock findByStockCode(String stockCode) {
-        return stockRepository.findByStockCode(stockCode)
+        return stockRepository.findByStockCode(stockCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new RuntimeException("Stock Not Found"));
     }
 }

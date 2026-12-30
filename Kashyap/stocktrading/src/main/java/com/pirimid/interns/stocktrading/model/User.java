@@ -87,10 +87,7 @@ public class User {
     }
 
     public void removeHolding(Stock stock) {
-        Holding removed = holdings.remove(stock);
-        if (removed != null) {
-            removed.setUser(null);
-        }
+        holdings.remove(stock);
     }
 
     public List<Order> getOrders() {

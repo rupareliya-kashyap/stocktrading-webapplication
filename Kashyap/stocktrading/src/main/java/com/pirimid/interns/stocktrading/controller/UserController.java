@@ -36,8 +36,8 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<UserDTO> getUser(@PathVariable UUID userId) {
-        User user = userService.findById(userId);
-        return ResponseEntity.ok(UserDTO.from(user));
+        UserDTO response = userService.findById(userId);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/funds")
@@ -48,7 +48,7 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<UserDTO> getUser(@RequestParam String username) {
-        User user = userService.findByUsername(username);
-        return ResponseEntity.ok(UserDTO.from(user));
+        UserDTO response = userService.findByUsername(username);
+        return ResponseEntity.ok(response);
     }
 }
