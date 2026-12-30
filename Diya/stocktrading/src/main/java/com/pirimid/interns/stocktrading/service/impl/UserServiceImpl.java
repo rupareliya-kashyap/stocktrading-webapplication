@@ -3,6 +3,8 @@ package com.pirimid.interns.stocktrading.service.impl;
 import com.pirimid.interns.stocktrading.DTO.user.UpdateFundsRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
+import com.pirimid.interns.stocktrading.exceptions.UserAlreadyExistsException;
+import com.pirimid.interns.stocktrading.exceptions.UserNotFoundException;
 import com.pirimid.interns.stocktrading.model.User;
 import com.pirimid.interns.stocktrading.repository.UserRepository;
 import com.pirimid.interns.stocktrading.service.UserService;
@@ -23,7 +25,7 @@ public class UserServiceImpl implements UserService {
     {
         if(userRepository.existsByUsername(request.username()))
         {
-            throw new IllegalArgumentException("username already exists");
+            throw new UserAlreadyExistsException("username already exists");
         }
 
         User savedUser = userRepository.save(CreateUserRequestDTO.to(request));
@@ -41,7 +43,7 @@ public class UserServiceImpl implements UserService {
     public UserResponseDTO findByUsername(String username)
     {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         return UserResponseDTO.from(user);
     }
@@ -60,6 +62,6 @@ public class UserServiceImpl implements UserService {
     private User getUserOrThrow(UUID userId)
     {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 }
