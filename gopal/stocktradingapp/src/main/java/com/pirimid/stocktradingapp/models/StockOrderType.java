@@ -1,4 +1,4 @@
-package com.pirimid.models;
+package com.pirimid.stocktradingapp.models;
 
 public enum StockOrderType {
     BUY,SELL

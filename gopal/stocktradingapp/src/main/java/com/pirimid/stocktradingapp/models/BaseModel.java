@@ -1,4 +1,4 @@
-package com.pirimid.models;
+package com.pirimid.stocktradingapp.models;
 
 
 import jakarta.persistence.Column;
@@ -8,7 +8,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Data;
-import lombok.Getter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -18,7 +17,6 @@ import java.util.UUID;
 
 
 @Data
-@Getter
 @EntityListeners(AuditingEntityListener.class)
 @MappedSuperclass
 public class BaseModel {

@@ -1,4 +1,4 @@
-package com.pirimid.models;
+package com.pirimid.stocktradingapp.models;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
