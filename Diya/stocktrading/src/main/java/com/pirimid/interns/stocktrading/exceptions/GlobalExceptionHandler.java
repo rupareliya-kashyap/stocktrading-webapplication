@@ -1,6 +1,10 @@
 package com.pirimid.interns.stocktrading.exceptions;
 
 import com.pirimid.interns.stocktrading.DTO.error.ErrorResponseDTO;
+import com.pirimid.interns.stocktrading.exceptions.stock.StockAlreadyExistsException;
+import com.pirimid.interns.stocktrading.exceptions.stock.StockNotFoundException;
+import com.pirimid.interns.stocktrading.exceptions.user.UserAlreadyExistsException;
+import com.pirimid.interns.stocktrading.exceptions.user.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,14 +17,14 @@ import java.time.Instant;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleUserNotFound(UserNotFoundException exception, HttpServletRequest request)
+    @ExceptionHandler({UserNotFoundException.class, StockNotFoundException.class})
+    public ResponseEntity<ErrorResponseDTO> handleUserNotFound(RuntimeException exception, HttpServletRequest request)
     {
         return buildErrorResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
-    @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponseDTO> handleUserAlreadyExists(UserAlreadyExistsException exception, HttpServletRequest request)
+    @ExceptionHandler({UserAlreadyExistsException.class, StockAlreadyExistsException.class})
+    public ResponseEntity<ErrorResponseDTO> handleUserAlreadyExists(RuntimeException exception, HttpServletRequest request)
     {
         return buildErrorResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
