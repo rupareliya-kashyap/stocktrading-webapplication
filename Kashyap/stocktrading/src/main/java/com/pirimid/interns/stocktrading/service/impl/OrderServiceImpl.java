@@ -39,7 +39,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponseDTO buyStock(UUID userId, OrderRequestDTO request) {
         User user = userService.getUserById(userId);
-        Stock stock = stockService.findById(request.stockId());
+        Stock stock = stockService.findByStockCode(request.stockCode());
 
         BigDecimal currentPrice = getCurrentPrice(stock);
         BigDecimal totalCost = currentPrice
@@ -70,7 +70,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponseDTO sellStock(UUID userId, OrderRequestDTO request) {
         User user = userService.getUserById(userId);
-        Stock stock = stockService.findById(request.stockId());
+        Stock stock = stockService.findByStockCode(request.stockCode());
 
         Holding holding = user.getHolding(stock);
         if (holding == null || holding.getQuantity() < request.quantity()) {

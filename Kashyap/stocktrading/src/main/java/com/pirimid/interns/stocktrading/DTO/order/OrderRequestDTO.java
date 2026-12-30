@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 import java.util.UUID;
 
 public record OrderRequestDTO(
-        @NotNull UUID stockId,
+        @NotNull String stockCode,
         @Positive int quantity
 ) {
 }
