@@ -4,8 +4,10 @@ import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.service.StockService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +20,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/stocks")
+@Validated
 public class StockController {
     private final StockService stockService;
 
@@ -38,7 +41,7 @@ public class StockController {
     }
 
     @GetMapping
-    public ResponseEntity<Stock> getStockByCode(@RequestParam String stockCode) {
+    public ResponseEntity<Stock> getStockByCode(@RequestParam @NotBlank String stockCode) {
         Stock stock = stockService.findByStockCode(stockCode);
         return ResponseEntity.ok(stock);
     }

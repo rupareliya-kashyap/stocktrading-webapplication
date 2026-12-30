@@ -16,9 +16,12 @@ public class UPIPaymentStrategy implements PaymentProviderStrategy {
 
     @Override
     public PaymentProvider create(User user, Map<String, String> details) {
-        return new UPIPayment(
-                user,
-                requireField(details, "upiId")
-        );
+        String upiId = requireField(details, "upiId");
+
+        if (!upiId.matches("^[a-zA-Z0-9._-]{2,30}@[a-zA-Z]{2,15}$")) {
+            throw new IllegalArgumentException("Invalid UPI ID format (e.g. name@bank)");
+        }
+
+        return new UPIPayment(user, upiId);
     }
 }

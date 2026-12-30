@@ -8,4 +8,8 @@ import java.util.UUID;
 
 public interface StockRepository extends JpaRepository<Stock, UUID> {
     Optional<Stock> findByStockCode(String stockCode);
+
+    boolean existsByStockCode(String stockCode);
+
+    boolean existsByCompany(String company);
 }

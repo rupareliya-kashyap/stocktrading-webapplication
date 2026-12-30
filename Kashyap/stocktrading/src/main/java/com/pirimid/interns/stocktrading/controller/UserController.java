@@ -7,9 +7,11 @@ import com.pirimid.interns.stocktrading.DTO.user.UserDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserResponseDTO;
 import com.pirimid.interns.stocktrading.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +25,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
+@Validated
 public class UserController {
     private final UserService userService;
 
@@ -39,15 +42,14 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/funds")
-    public ResponseEntity<AddFundsResponseDTO> addFunds(
-            @PathVariable UUID userId,
-            @RequestBody @Valid UserAddFundsRequestDTO request) {
+    public ResponseEntity<AddFundsResponseDTO> addFunds(@PathVariable UUID userId,
+                                                        @RequestBody @Valid UserAddFundsRequestDTO request) {
         AddFundsResponseDTO response = userService.addFunds(userId, request);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping
-    public ResponseEntity<UserDTO> getUser(@RequestParam String username) {
+    public ResponseEntity<UserDTO> getUser(@RequestParam @NotBlank String username) {
         UserDTO response = userService.findByUsername(username);
         return ResponseEntity.ok(response);
     }
