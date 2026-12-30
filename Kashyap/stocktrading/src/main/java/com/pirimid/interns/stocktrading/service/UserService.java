@@ -14,4 +14,6 @@ public interface UserService {
     User findById(UUID userId);
 
     User addFunds(UUID userId, BigDecimal amount);
+
+    User findByUsername(String username);
 }
