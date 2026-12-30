@@ -1,0 +1,93 @@
+package com.pirimid.interns.stocktrading.service.impl;
+
+import com.pirimid.interns.stocktrading.DTO.order.OrderRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.order.OrderResponseDTO;
+import com.pirimid.interns.stocktrading.model.Holding;
+import com.pirimid.interns.stocktrading.model.Order;
+import com.pirimid.interns.stocktrading.model.OrderType;
+import com.pirimid.interns.stocktrading.model.Stock;
+import com.pirimid.interns.stocktrading.model.User;
+import com.pirimid.interns.stocktrading.repository.OrderRepository;
+import com.pirimid.interns.stocktrading.service.OrderService;
+import com.pirimid.interns.stocktrading.service.StockService;
+import com.pirimid.interns.stocktrading.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+@Service
+@RequiredArgsConstructor
+public class OrderServiceImpl implements OrderService {
+    private final OrderRepository orderRepository;
+    private final UserService userService;
+    private final StockService stockService;
+
+    private BigDecimal getCurrentPrice(Stock stock) {
+        return StockPriceService.getCurrentPrice(stock);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponseDTO buyStock(OrderRequestDTO request) {
+        User user = userService.findById(request.userId());
+        Stock stock = stockService.findById(request.stockId());
+
+        BigDecimal currentPrice = getCurrentPrice(stock);
+        BigDecimal totalCost = currentPrice
+                .multiply(BigDecimal.valueOf(request.quantity()))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        if (user.getFunds().compareTo(totalCost) < 0) {
+            throw new IllegalStateException("Insufficient funds");
+        }
+
+        user.setFunds(user.getFunds().subtract(totalCost));
+
+        Holding existingHolding = user.getHolding(stock);
+        if (existingHolding != null) {
+            existingHolding.addShare(currentPrice, request.quantity());
+        } else {
+            user.addHolding(stock, new Holding(user, stock, request.quantity(), currentPrice));
+        }
+
+        Order order = new Order(user, stock, OrderType.BUY, currentPrice, request.quantity());
+        user.addOrder(order);
+
+        Order savedOrder = orderRepository.save(order);
+        return OrderResponseDTO.from(savedOrder);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponseDTO sellStock(OrderRequestDTO request) {
+        User user = userService.findById(request.userId());
+        Stock stock = stockService.findById(request.stockId());
+
+        Holding holding = user.getHolding(stock);
+        if (holding == null || holding.getQuantity() < request.quantity()) {
+            throw new IllegalStateException("Insufficient shares to sell");
+        }
+
+        BigDecimal currentPrice = getCurrentPrice(stock);
+        BigDecimal totalProceeds = currentPrice
+                .multiply(BigDecimal.valueOf(request.quantity()))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        if (holding.getQuantity() == request.quantity()) {
+            user.removeHolding(stock);
+        } else {
+            holding.reduceShares(request.quantity());
+        }
+
+        user.setFunds(user.getFunds().add(totalProceeds));
+
+        Order order = new Order(user, stock, OrderType.SELL, currentPrice, request.quantity());
+        user.addOrder(order);
+
+        Order savedOrder = orderRepository.save(order);
+        return OrderResponseDTO.from(savedOrder);
+    }
+}
