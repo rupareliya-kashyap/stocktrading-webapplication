@@ -3,8 +3,10 @@ package com.pirimid.interns.stocktrading.service;
 import com.pirimid.interns.stocktrading.DTO.order.OrderRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.order.OrderResponseDTO;
 
-public interface OrderService {
-    OrderResponseDTO buyStock(OrderRequestDTO request);
+import java.util.UUID;
 
-    OrderResponseDTO sellStock(OrderRequestDTO request);
+public interface OrderService {
+    OrderResponseDTO buyStock(UUID userId, OrderRequestDTO request);
+
+    OrderResponseDTO sellStock(UUID userId, OrderRequestDTO request);
 }
