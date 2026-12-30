@@ -23,7 +23,7 @@ public class Stock {
     private UUID stockId;
 
     @NotBlank
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, updatable = false)
     private String stockSymbol;
 
     @NotBlank
@@ -48,5 +48,20 @@ public class Stock {
         this.initialPrice = initialPrice;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Stock stock)) {
+            return false;
+        }
 
+        return getStockSymbol() != null && getStockSymbol().equals(stock.getStockSymbol());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getStockSymbol());
+    }
 }
