@@ -1,5 +1,6 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
+import com.pirimid.interns.stocktrading.DTO.user.UpdateFundsRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
 import com.pirimid.interns.stocktrading.model.User;
@@ -9,7 +10,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -48,27 +48,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponseDTO addFunds(UUID userId, BigDecimal funds)
+    public UserResponseDTO addFunds(UpdateFundsRequestDTO requestDTO)
     {
-        User user = getUserOrThrow(userId);
+        User user = getUserOrThrow(requestDTO.userId());
 
-        user.setAvailableFunds(user.getAvailableFunds().add(funds));
+        user.setAvailableFunds(user.getAvailableFunds().add(requestDTO.amount()));
         return UserResponseDTO.from(user);
     }
 
-    @Override
-    @Transactional
-    public UserResponseDTO deductFunds(UUID userId, BigDecimal funds)
-    {
-        User user = getUserOrThrow(userId);
-
-        if (user.getAvailableFunds().compareTo(funds) < 0) {
-            throw new IllegalArgumentException("Insufficient funds");
-        }
-
-        user.setAvailableFunds(user.getAvailableFunds().subtract(funds));
-        return UserResponseDTO.from(user);
-    }
 
     private User getUserOrThrow(UUID userId)
     {
