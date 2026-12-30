@@ -22,17 +22,15 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping("/{userId}/buy")
-    public ResponseEntity<OrderResponseDTO> buyStock(
-            @PathVariable UUID userId,
-            @RequestBody @Valid OrderRequestDTO request) {
+    public ResponseEntity<OrderResponseDTO> buyStock(@PathVariable UUID userId,
+                                                     @RequestBody @Valid OrderRequestDTO request) {
         OrderResponseDTO order = orderService.buyStock(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 
     @PostMapping("/{userId}/sell")
-    public ResponseEntity<OrderResponseDTO> sellStock(
-            @PathVariable UUID userId,
-            @RequestBody @Valid OrderRequestDTO request) {
+    public ResponseEntity<OrderResponseDTO> sellStock(@PathVariable UUID userId,
+                                                      @RequestBody @Valid OrderRequestDTO request) {
         OrderResponseDTO order = orderService.sellStock(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }

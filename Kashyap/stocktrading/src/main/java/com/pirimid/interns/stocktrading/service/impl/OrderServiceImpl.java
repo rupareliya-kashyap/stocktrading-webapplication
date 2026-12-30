@@ -25,9 +25,14 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final UserService userService;
     private final StockService stockService;
+    private final StockPriceService stockPriceService;
 
     private BigDecimal getCurrentPrice(Stock stock) {
-        return StockPriceService.getCurrentPrice(stock);
+        BigDecimal price = stockPriceService.getCurrentPrice(stock);
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException("Invalid market price for stock: " + stock.getStockCode());
+        }
+        return price;
     }
 
     @Override
