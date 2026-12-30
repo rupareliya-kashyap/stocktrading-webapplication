@@ -1,0 +1,67 @@
+package com.pirimid.interns.stocktrading.service.impl;
+
+import com.pirimid.interns.stocktrading.DTO.user.UpdateFundsRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
+import com.pirimid.interns.stocktrading.exceptions.UserAlreadyExistsException;
+import com.pirimid.interns.stocktrading.exceptions.UserNotFoundException;
+import com.pirimid.interns.stocktrading.model.User;
+import com.pirimid.interns.stocktrading.repository.UserRepository;
+import com.pirimid.interns.stocktrading.service.UserService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
+
+    @Override
+    @Transactional
+    public UserResponseDTO addUser(CreateUserRequestDTO request)
+    {
+        if(userRepository.existsByUsername(request.username()))
+        {
+            throw new UserAlreadyExistsException("username already exists");
+        }
+
+        User savedUser = userRepository.save(CreateUserRequestDTO.to(request));
+        return UserResponseDTO.from(savedUser);
+    }
+
+    @Override
+    public UserResponseDTO findByUserId(UUID userId)
+    {
+        User user = getUserOrThrow(userId);
+        return UserResponseDTO.from(user);
+    }
+
+    @Override
+    public UserResponseDTO findByUsername(String username)
+    {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        return UserResponseDTO.from(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDTO addFunds(UpdateFundsRequestDTO requestDTO)
+    {
+        User user = getUserOrThrow(requestDTO.userId());
+
+        user.setAvailableFunds(user.getAvailableFunds().add(requestDTO.amount()));
+        return UserResponseDTO.from(user);
+    }
+
+
+    private User getUserOrThrow(UUID userId)
+    {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+}
