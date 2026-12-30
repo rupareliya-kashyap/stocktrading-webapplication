@@ -47,4 +47,6 @@ public class Stock {
         this.category = category;
         this.initialPrice = initialPrice;
     }
+
+
 }

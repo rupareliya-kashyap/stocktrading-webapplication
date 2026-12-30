@@ -1,15 +1,13 @@
 package com.pirimid.interns.stocktrading.DTO.stock;
 
 import com.pirimid.interns.stocktrading.model.Stock;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
 public record CreateStockRequestDTO(
         @NotBlank(message = "Stock symbol is required")
+        @Pattern(regexp = "[A-Za-z]{3,5}", message = "Must be between 3 and 5 letters")
         String stockSymbol,
 
         @NotBlank(message = "Company name is required")
