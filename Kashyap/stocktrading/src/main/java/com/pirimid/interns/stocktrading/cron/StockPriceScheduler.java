@@ -1,9 +1,11 @@
 package com.pirimid.interns.stocktrading.cron;
 
+import com.pirimid.interns.stocktrading.DTO.stock.LiveStockDTO;
 import com.pirimid.interns.stocktrading.repository.StockPriceRepository;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.repository.StockRepository;
 import com.pirimid.interns.stocktrading.service.impl.StockPriceService;
+import com.pirimid.interns.stocktrading.service.impl.StockStreamService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -23,6 +25,7 @@ public class StockPriceScheduler {
     private final StockRepository stockRepository;
     private final StockPriceRepository stockPriceRepository;
     private final StockPriceService stockPriceService;
+    private final StockStreamService stockStreamService;
 
     @Scheduled(fixedRate = 5000)
     public void updatePrices() {
@@ -39,6 +42,7 @@ public class StockPriceScheduler {
             try {
                 stockPriceRepository.savePrice(stock, now, newPrice);
                 stockPriceService.updatePrice(stock, newPrice);
+                stockStreamService.publish(LiveStockDTO.from(stock, newPrice));
             } catch (IOException e) {
                 System.err.println("Failed to update price for " + stock.getStockCode() + ": " + e.getMessage());
             }
