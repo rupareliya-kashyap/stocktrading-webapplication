@@ -14,15 +14,20 @@ import java.time.Instant;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleUserNotFound(RuntimeException exception, HttpServletRequest request)
+    public ResponseEntity<ErrorResponseDTO> handleResourceNotFound(RuntimeException exception, HttpServletRequest request)
     {
         return buildErrorResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
     }
 
     @ExceptionHandler(ResourceAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponseDTO> handleUserAlreadyExists(RuntimeException exception, HttpServletRequest request)
+    public ResponseEntity<ErrorResponseDTO> handleResourceAlreadyExists(RuntimeException exception, HttpServletRequest request)
     {
         return buildErrorResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(TradeRejectedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTradeRejected(TradeRejectedException exception, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.UNPROCESSABLE_CONTENT, exception.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

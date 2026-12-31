@@ -3,6 +3,7 @@ package com.pirimid.interns.stocktrading.service.impl;
 import com.pirimid.interns.stocktrading.DTO.order.OrderRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.order.OrderResponseDTO;
 import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
+import com.pirimid.interns.stocktrading.exceptions.TradeRejectedException;
 import com.pirimid.interns.stocktrading.model.*;
 import com.pirimid.interns.stocktrading.repository.OrderRepository;
 import com.pirimid.interns.stocktrading.service.OrderService;
@@ -38,7 +39,7 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal totalAmount = calculateTotalAmount(currentPrice, request.quantity());
 
         if (user.getAvailableFunds().compareTo(totalAmount) < 0) {
-            throw new IllegalStateException("Insufficient funds");
+            throw new TradeRejectedException("Insufficient funds");
         }
 
         user.setAvailableFunds(user.getAvailableFunds().subtract(totalAmount));
@@ -62,7 +63,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         if (holding.getQuantity() < request.quantity()) {
-            throw new IllegalStateException("Insufficient shares to sell");
+            throw new TradeRejectedException("Insufficient shares to sell");
         }
 
         BigDecimal currentPrice = getCurrentPrice(stock);
@@ -88,7 +89,7 @@ public class OrderServiceImpl implements OrderService {
 
     private void validateQuantity(Integer quantity) {
         if (quantity == null || quantity <= 0) {
-            throw new IllegalArgumentException("Invalid quantity");
+            throw new TradeRejectedException("Quantity must be greater than zero");
         }
     }
 
