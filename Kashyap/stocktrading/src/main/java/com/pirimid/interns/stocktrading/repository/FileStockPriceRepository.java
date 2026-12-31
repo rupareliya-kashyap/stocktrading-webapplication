@@ -1,5 +1,6 @@
 package com.pirimid.interns.stocktrading.repository;
 
+import com.pirimid.interns.stocktrading.DTO.stock.PriceEntry;
 import com.pirimid.interns.stocktrading.model.Stock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
@@ -16,7 +17,9 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -82,6 +85,47 @@ public class FileStockPriceRepository implements StockPriceRepository {
     }
 
     @Override
+    public void savePrices(List<PriceEntry> entries) throws IOException {
+        if (entries == null || entries.isEmpty()) {
+            return;
+        }
+
+        Map<String, List<PriceEntry>> groupedByStock = new LinkedHashMap<>();
+        for (PriceEntry entry : entries) {
+            if (entry.price() == null || entry.price().signum() <= 0) {
+                throw new IllegalArgumentException("Invalid stock price for " + entry.stock().getStockCode());
+            }
+            groupedByStock.computeIfAbsent(entry.stock().getStockCode(), key -> new ArrayList<>())
+                    .add(entry);
+        }
+
+        for (List<PriceEntry> stockEntries : groupedByStock.values()) {
+            Stock stock = stockEntries.get(0).stock();
+            StringBuilder buffer = new StringBuilder();
+
+            synchronized (getLock(stock)) {
+                Path file = getFilePath(stock);
+                if (Files.notExists(file) || Files.size(file) == 0) {
+                    buffer.append(HEADER).append(System.lineSeparator());
+                }
+                for (PriceEntry entry : stockEntries) {
+                    buffer.append(entry.timestamp())
+                            .append(',')
+                            .append(entry.price().toPlainString())
+                            .append(System.lineSeparator());
+                }
+                Files.writeString(
+                        file,
+                        buffer.toString(),
+                        StandardCharsets.UTF_8,
+                        StandardOpenOption.CREATE,
+                        StandardOpenOption.APPEND
+                );
+            }
+        }
+    }
+
+    @Override
     public Optional<BigDecimal> getLatestPrice(Stock stock) throws IOException {
         synchronized (getLock(stock)) {
             Path file = getFilePath(stock);
@@ -114,43 +158,6 @@ public class FileStockPriceRepository implements StockPriceRepository {
                 // Handle the first line if there is no preceding newline
                 return parsePriceLine(lineBytes);
             }
-        }
-    }
-
-    @Override
-    public void deleteOlderThan(Stock stock, Instant cutoff) throws IOException {
-        synchronized (getLock(stock)) {
-            Path file = getFilePath(stock);
-            if (Files.notExists(file) || Files.size(file) == 0) {
-                return;
-            }
-
-            List<String> allLines = Files.readAllLines(file, StandardCharsets.UTF_8);
-            List<String> keptLines = new ArrayList<>();
-            keptLines.add(HEADER);
-
-            for (String line : allLines) {
-                String trimmed = line.trim();
-                if (trimmed.isEmpty() || trimmed.equals(HEADER)) {
-                    continue;
-                }
-                String[] parts = trimmed.split(",");
-                if (parts.length != 2) {
-                    continue;
-                }
-                try {
-                    Instant timestamp = Instant.parse(parts[0].trim());
-                    if (!timestamp.isBefore(cutoff)) {
-                        keptLines.add(trimmed);
-                    }
-                } catch (DateTimeParseException ignored) {
-                    // Skip malformed records.
-                }
-            }
-
-            Path tempFile = directory.resolve(file.getFileName() + ".tmp");
-            Files.write(tempFile, keptLines, StandardCharsets.UTF_8);
-            Files.move(tempFile, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         }
     }
 
