@@ -3,7 +3,6 @@ package com.pirimid.interns.stocktrading.service.impl;
 import com.pirimid.interns.stocktrading.DTO.stock.LiveStockDTO;
 import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
 import com.pirimid.interns.stocktrading.service.StockService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;

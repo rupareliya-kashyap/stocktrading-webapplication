@@ -1,8 +1,6 @@
 package com.pirimid.interns.stocktrading.controller;
 
 import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
-import com.pirimid.interns.stocktrading.DTO.stock.LiveStockDTO;
-import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.service.StockService;
 import com.pirimid.interns.stocktrading.service.impl.StockStreamService;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import java.util.Locale;
 import java.util.UUID;
 
 @RestController
