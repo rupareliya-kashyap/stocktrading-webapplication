@@ -25,16 +25,21 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final UserService userService;
     private final StockService stockService;
+    private final StockPriceService stockPriceService;
 
     private BigDecimal getCurrentPrice(Stock stock) {
-        return StockPriceService.getCurrentPrice(stock);
+        BigDecimal price = stockPriceService.getCurrentPrice(stock);
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException("Invalid market price for stock: " + stock.getStockCode());
+        }
+        return price;
     }
 
     @Override
     @Transactional
     public OrderResponseDTO buyStock(UUID userId, OrderRequestDTO request) {
         User user = userService.getUserById(userId);
-        Stock stock = stockService.findById(request.stockId());
+        Stock stock = stockService.findByStockCode(request.stockCode());
 
         BigDecimal currentPrice = getCurrentPrice(stock);
         BigDecimal totalCost = currentPrice
@@ -65,7 +70,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponseDTO sellStock(UUID userId, OrderRequestDTO request) {
         User user = userService.getUserById(userId);
-        Stock stock = stockService.findById(request.stockId());
+        Stock stock = stockService.findByStockCode(request.stockCode());
 
         Holding holding = user.getHolding(stock);
         if (holding == null || holding.getQuantity() < request.quantity()) {
