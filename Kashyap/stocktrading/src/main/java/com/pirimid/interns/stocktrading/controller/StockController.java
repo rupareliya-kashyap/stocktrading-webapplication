@@ -56,12 +56,6 @@ public class StockController {
             produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
     public SseEmitter getLiveStockPrice(@RequestParam @NotBlank String stockCode) {
-        String code = stockCode.trim().toUpperCase(Locale.ROOT);
-
-        if (stockService.findByStockCode(code) == null) {
-            throw new ResourceNotFoundException("Stock code not found");
-        }
-
-        return stockStreamService.subscribe(code);
+        return stockStreamService.subscribe(stockCode);
     }
 }

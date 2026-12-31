@@ -1,11 +1,15 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
 import com.pirimid.interns.stocktrading.DTO.stock.LiveStockDTO;
+import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
+import com.pirimid.interns.stocktrading.service.StockService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,14 +18,24 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Slf4j
 @Service
 public class StockStreamService {
+    private final StockService stockService;
     private final Map<String, Set<SseEmitter>> subscribers = new ConcurrentHashMap<>();
-
     private final AtomicInteger totalSubscribers = new AtomicInteger(0);
 
+    public StockStreamService(StockService stockService) {
+        this.stockService = stockService;
+    }
+
     public SseEmitter subscribe(String stockCode) {
+        String code = stockCode.trim().toUpperCase(Locale.ROOT);
+
+        if (stockService.findByStockCode(code) == null) {
+            throw new ResourceNotFoundException("Stock code not found");
+        }
+
         SseEmitter emitter = new SseEmitter(0L);
 
-        subscribers.compute(stockCode, (key, emitters) -> {
+        subscribers.compute(code, (key, emitters) -> {
             if (emitters == null) {
                 emitters = ConcurrentHashMap.newKeySet();
             }
