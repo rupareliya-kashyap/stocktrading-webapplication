@@ -65,11 +65,12 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Getter
     private Status status = Status.ACTIVE;
 
     public User(String username, String password) {
-        this.username = Objects.requireNonNull(username, "username must not be null");
-        this.password = Objects.requireNonNull(password, "password must not be null");
+        this.username = username;
+        this.password = password;
         this.funds = BigDecimal.ZERO;
     }
 
