@@ -1,14 +1,18 @@
 package com.pirimid.interns.stocktrading.DTO.user;
 
-import java.math.BigDecimal;
-import java.util.UUID;
-
-import com.pirimid.interns.stocktrading.model.payments.PaymentProvider;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import java.math.BigDecimal;
+import java.util.UUID;
+
 public record UserAddFundsRequestDTO(
         @NotNull UUID paymentProviderId,
-        @NotNull @Positive BigDecimal amount
+
+        @NotNull
+        @Positive
+        @Digits(integer = 17, fraction = 2)
+        BigDecimal amount
 ) {
 }
