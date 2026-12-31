@@ -54,17 +54,25 @@ public class User {
         return holdings.get(stock);
     }
 
-    public void addHolding(Holding holding) {
-        if (holding.getUser() != this) {
-            throw new IllegalArgumentException("Holding belongs to another user");
-        }
+    public void addHolding(Stock stock, int quantity, BigDecimal buyingPrice) {
 
-        if (holdings.putIfAbsent(holding.getStock(), holding) != null) {
-            throw new IllegalArgumentException("Holding already exists");
+        Holding holding = holdings.get(stock);
+
+        if (holding == null) {
+            holding = new Holding(this, stock, quantity, buyingPrice);
+            holdings.put(stock, holding);
+        } else {
+            holding.addShares(quantity, buyingPrice);
         }
     }
 
-    public void removeHolding(Stock stock) {
-        holdings.remove(stock);
+    public void removeHolding(Stock stock, int quantity) {
+        Holding holding = holdings.get(stock);
+
+        if (holding.getQuantity() == quantity) {
+            holdings.remove(stock);
+        } else {
+            holding.removeShares(quantity);
+        }
     }
 }

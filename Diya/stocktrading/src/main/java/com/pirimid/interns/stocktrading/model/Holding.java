@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 
 @Entity
@@ -44,5 +45,21 @@ public class Holding {
         this.stock = stock;
         this.quantity = quantity;
         this.averageBuyingPrice = averageBuyingPrice;
+    }
+
+    public void addShares(int buyQuantity,BigDecimal buyPrice)
+    {
+        BigDecimal existingInvestment = averageBuyingPrice.multiply(BigDecimal.valueOf(quantity));
+        BigDecimal additionalInvestment = buyPrice.multiply(BigDecimal.valueOf(buyQuantity));
+        int totalQuantity = Math.addExact(quantity, buyQuantity);
+
+        this.averageBuyingPrice = existingInvestment.add(additionalInvestment)
+                .divide(BigDecimal.valueOf(totalQuantity), 2, RoundingMode.HALF_UP);
+
+        this.quantity = totalQuantity;
+    }
+
+    public void removeShares(int sellingQuantity) {
+        this.quantity -= sellingQuantity;
     }
 }
