@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -48,6 +49,7 @@ public abstract class PaymentProvider {
 
     public abstract boolean pay(BigDecimal amount);
     public abstract boolean withdraw(BigDecimal amount);
+    public abstract Map<String, String> getDetails();
 
     @Override
     public boolean equals(Object o) {

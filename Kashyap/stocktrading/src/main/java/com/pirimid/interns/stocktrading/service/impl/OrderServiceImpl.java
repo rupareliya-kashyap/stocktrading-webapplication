@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,8 +32,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public OrderResponseDTO buyStock(OrderRequestDTO request) {
-        User user = userService.getUserById(request.userId());
+    public OrderResponseDTO buyStock(UUID userId, OrderRequestDTO request) {
+        User user = userService.getUserById(userId);
         Stock stock = stockService.findById(request.stockId());
 
         BigDecimal currentPrice = getCurrentPrice(stock);
@@ -62,8 +63,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public OrderResponseDTO sellStock(OrderRequestDTO request) {
-        User user = userService.getUserById(request.userId());
+    public OrderResponseDTO sellStock(UUID userId, OrderRequestDTO request) {
+        User user = userService.getUserById(userId);
         Stock stock = stockService.findById(request.stockId());
 
         Holding holding = user.getHolding(stock);

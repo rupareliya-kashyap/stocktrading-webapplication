@@ -7,10 +7,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/orders")
@@ -18,15 +21,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
     private final OrderService orderService;
 
-    @PostMapping("/buy")
-    public ResponseEntity<OrderResponseDTO> buyStock(@RequestBody @Valid OrderRequestDTO request) {
-        OrderResponseDTO response = orderService.buyStock(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @PostMapping("/{userId}/buy")
+    public ResponseEntity<OrderResponseDTO> buyStock(
+            @PathVariable UUID userId,
+            @RequestBody @Valid OrderRequestDTO request) {
+        OrderResponseDTO order = orderService.buyStock(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 
-    @PostMapping("/sell")
-    public ResponseEntity<OrderResponseDTO> sellStock(@RequestBody @Valid OrderRequestDTO request) {
-        OrderResponseDTO response = orderService.sellStock(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @PostMapping("/{userId}/sell")
+    public ResponseEntity<OrderResponseDTO> sellStock(
+            @PathVariable UUID userId,
+            @RequestBody @Valid OrderRequestDTO request) {
+        OrderResponseDTO order = orderService.sellStock(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(order);
     }
 }

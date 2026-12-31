@@ -1,31 +1,38 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
+import com.pirimid.interns.stocktrading.DTO.user.AddFundsResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.user.UserAddFundsRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserDTO;
-import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
+import com.pirimid.interns.stocktrading.DTO.user.CreateUserResponseDTO;
+import com.pirimid.interns.stocktrading.model.Transaction;
 import com.pirimid.interns.stocktrading.model.User;
+import com.pirimid.interns.stocktrading.model.payments.PaymentProvider;
 import com.pirimid.interns.stocktrading.repository.UserRepository;
+import com.pirimid.interns.stocktrading.service.PaymentProviderService;
+import com.pirimid.interns.stocktrading.service.TransactionService;
 import com.pirimid.interns.stocktrading.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final PaymentProviderService paymentProviderService;
+    private final TransactionService transactionService;
 
     @Override
     @Transactional
-    public UserResponseDTO createUser(CreateUserRequestDTO request) {
+    public CreateUserResponseDTO createUser(CreateUserRequestDTO request) {
         User user = CreateUserRequestDTO.to(request);
 
         User savedUser = userRepository.save(user);
 
-        return UserResponseDTO.from(savedUser);
+        return CreateUserResponseDTO.from(savedUser);
     }
 
     @Override
@@ -38,10 +45,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public User addFunds(UUID userId, BigDecimal amount) {
+    public AddFundsResponseDTO addFunds(UUID userId, UserAddFundsRequestDTO request) {
         User user = getUserById(userId);
-        user.setFunds(user.getFunds().add(amount));
-        return user;
+        PaymentProvider provider = paymentProviderService.findByIdAndUserId(request.paymentProviderId(), userId);
+
+        Transaction transaction = new Transaction(
+              user,
+              provider,
+              request.amount()
+        );
+
+        user.setFunds(user.getFunds().add(request.amount()));
+
+        Transaction savedTransaction = transactionService.createTransaction(transaction);
+        user.addTransaction(savedTransaction);
+
+        return AddFundsResponseDTO.from(user, provider);
     }
 
     @Override

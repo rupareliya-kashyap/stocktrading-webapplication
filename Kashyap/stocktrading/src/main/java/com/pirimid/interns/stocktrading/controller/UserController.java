@@ -1,12 +1,13 @@
 package com.pirimid.interns.stocktrading.controller;
 
+import com.pirimid.interns.stocktrading.DTO.user.AddFundsResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
-import com.pirimid.interns.stocktrading.DTO.user.UserDTO;
-import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserAddFundsRequestDTO;
-import com.pirimid.interns.stocktrading.model.User;
+import com.pirimid.interns.stocktrading.DTO.user.UserDTO;
+import com.pirimid.interns.stocktrading.DTO.user.CreateUserResponseDTO;
 import com.pirimid.interns.stocktrading.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,16 +22,13 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
+@RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
-
     @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody @Valid CreateUserRequestDTO request) {
-        UserResponseDTO response = userService.createUser(request);
+    public ResponseEntity<CreateUserResponseDTO> createUser(@RequestBody @Valid CreateUserRequestDTO request) {
+        CreateUserResponseDTO response = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -40,10 +38,12 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/funds")
-    public ResponseEntity<UserResponseDTO> addFunds(@RequestBody @Valid UserAddFundsRequestDTO request) {
-        User user = userService.addFunds(request.userId(), request.amount());
-        return ResponseEntity.ok(UserResponseDTO.from(user));
+    @PostMapping("/{userId}/funds")
+    public ResponseEntity<AddFundsResponseDTO> addFunds(
+            @PathVariable UUID userId,
+            @RequestBody @Valid UserAddFundsRequestDTO request) {
+        AddFundsResponseDTO response = userService.addFunds(userId, request);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping
