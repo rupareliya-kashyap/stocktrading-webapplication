@@ -3,6 +3,7 @@ package com.pirimid.stocktradingapp.service.Impl;
 import com.pirimid.stocktradingapp.dto.UserCreateDTO;
 import com.pirimid.stocktradingapp.dto.UserResponseDTO;
 import com.pirimid.stocktradingapp.exception.EmailAlreadyRegisteredException;
+import com.pirimid.stocktradingapp.exception.InsufficientBalance;
 import com.pirimid.stocktradingapp.exception.UserNotFoundException;
 import com.pirimid.stocktradingapp.models.User;
 import com.pirimid.stocktradingapp.repository.UserRepository;
@@ -26,9 +27,8 @@ public class UserServiceImpl implements UserService {
     public UserResponseDTO createUser(UserCreateDTO user) {
 
         Optional<User> userOptional = userRepository.findByEmail(user.getEmail());
-        if(userOptional.isEmpty())
-        {
-            throw  new EmailAlreadyRegisteredException(user.getEmail() + " is already exist.");
+        if (userOptional.isEmpty()) {
+            throw new EmailAlreadyRegisteredException(user.getEmail() + " is already exist.");
         }
         User user1 = UserCreateDTO.ToUser(user);
         user1 = userRepository.save(user1);
@@ -42,18 +42,45 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDTO addBalance(UUID id, BigDecimal balance) {
-        Optional<User> optionalUser = userRepository.findById(id);
-        if(optionalUser.isPresent())
-        {
-            User user = optionalUser.get();
-            user.setBalance(user.getBalance().add(balance));
-            user = userRepository.save(user);
-            return  UserResponseDTO.ToUserResponseDTO(user);
+        if (balance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Amount must be greater than zero");
         }
-        else
-        {
+
+        User user = getById(id);
+        user.setBalance(user.getBalance().add(balance));
+        user = userRepository.save(user);
+        return UserResponseDTO.ToUserResponseDTO(user);
+
+    }
+
+    @Override
+    public boolean checkBalance(UUID id, BigDecimal balance) {
+        User user = getById(id);
+        return  user.getBalance().compareTo(balance) >= 0;
+    }
+
+    @Override
+    public User getById(UUID id) {
+        Optional<User> userOptional = userRepository.findById(id);
+        if (userOptional.isEmpty()) {
             throw new UserNotFoundException("User not found with this Id: " + id);
         }
+        return userOptional.get();
+    }
+
+    @Override
+    public UserResponseDTO deductBalance(UUID id, BigDecimal amount) {
+        if(amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw  new IllegalArgumentException("Amount must be greater than zero");
+        }
+        if(!checkBalance(id, amount)) {
+            throw new InsufficientBalance("Insufficient Balance of Id :" + id);
+        }
+        User user = getById(id);
+        user.setBalance(user.getBalance().subtract(amount));
+        user = userRepository.save(user);
+
+        return UserResponseDTO.ToUserResponseDTO(user);
     }
 
 
