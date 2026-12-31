@@ -10,6 +10,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -61,5 +62,17 @@ public class Order {
         this.quantity = quantity;
         this.executionPrice = executionPrice;
         this.totalAmount = totalAmount;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Order other)) return false;
+        return getOrderId() != null && Objects.equals(getOrderId(), other.getOrderId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

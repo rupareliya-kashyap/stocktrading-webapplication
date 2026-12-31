@@ -39,6 +39,10 @@ public class User {
     @MapKey(name = "stock")
     private Map<@NotNull Stock, @NotNull @Valid Holding> holdings = new HashMap<>();
 
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @OrderBy("orderTime DESC")
+    private List<Order> orders = new ArrayList<>();
+
     public User(String username,String password)
     {
         this.username = Objects.requireNonNull(username,"Enter valid username");
@@ -74,5 +78,16 @@ public class User {
         } else {
             holding.removeShares(quantity);
         }
+    }
+    public List<Order> getAllOrders() {
+        return List.copyOf(orders);
+    }
+
+    public void addOrder(Order order) {
+        if (order.getUser() != this) {
+            throw new IllegalArgumentException("Order belongs to another user");
+        }
+
+        orders.add(order);
     }
 }
