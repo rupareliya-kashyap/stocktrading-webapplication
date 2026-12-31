@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
@@ -35,13 +36,19 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<UserDTO> getUser(@PathVariable UUID userId) {
-        User user = userService.findById(userId);
-        return ResponseEntity.ok(UserDTO.from(user));
+        UserDTO response = userService.findById(userId);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/funds")
     public ResponseEntity<UserResponseDTO> addFunds(@RequestBody @Valid UserAddFundsRequestDTO request) {
         User user = userService.addFunds(request.userId(), request.amount());
         return ResponseEntity.ok(UserResponseDTO.from(user));
+    }
+
+    @GetMapping
+    public ResponseEntity<UserDTO> getUser(@RequestParam String username) {
+        UserDTO response = userService.findByUsername(username);
+        return ResponseEntity.ok(response);
     }
 }
