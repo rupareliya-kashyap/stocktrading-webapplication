@@ -32,7 +32,7 @@ public class OrderServiceImpl implements OrderService {
         validateQuantity(request.quantity());
 
         User user = userService.getUserOrThrow(userId);
-        Stock stock = stockService.findByStockId(request.stockId());
+        Stock stock = stockService.findByStockSymbol(request.stockSymbol());
 
         BigDecimal currentPrice = getCurrentPrice(stock);
         BigDecimal totalAmount = calculateTotalAmount(currentPrice, request.quantity());
@@ -53,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
         validateQuantity(request.quantity());
 
         User user = userService.getUserOrThrow(userId);
-        Stock stock = stockService.findByStockId(request.stockId());
+        Stock stock = stockService.findByStockSymbol(request.stockSymbol());
 
         Holding holding = user.getHolding(stock);
 
@@ -97,7 +97,7 @@ public class OrderServiceImpl implements OrderService {
     {
         Order order = new Order(user, stock, orderType, quantity, price, amount);
         user.addOrder(order);
-        Order savedOrder = orderRepository.save(order);
+        Order savedOrder = orderRepository.saveAndFlush(order);
         return OrderResponseDTO.from(savedOrder);
     }
 
