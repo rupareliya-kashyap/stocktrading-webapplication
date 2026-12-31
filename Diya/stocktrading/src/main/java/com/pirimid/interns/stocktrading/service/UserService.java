@@ -1,5 +1,6 @@
 package com.pirimid.interns.stocktrading.service;
 
+import com.pirimid.interns.stocktrading.DTO.portfolio.PortfolioResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UpdateFundsRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
@@ -13,4 +14,5 @@ public interface UserService {
     UserResponseDTO findByUsername(String username);
     UserResponseDTO addFunds(UpdateFundsRequestDTO updateFundsRequestDTO);
     User getUserOrThrow(UUID userId);
+    PortfolioResponseDTO getPortfolio(UUID userId);
 }

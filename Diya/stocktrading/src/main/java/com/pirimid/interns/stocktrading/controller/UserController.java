@@ -1,5 +1,6 @@
 package com.pirimid.interns.stocktrading.controller;
 
+import com.pirimid.interns.stocktrading.DTO.portfolio.PortfolioResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UpdateFundsRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
@@ -39,5 +40,12 @@ public class UserController {
     @PostMapping("/funds/add")
     public ResponseEntity<UserResponseDTO> addFunds(@Valid @RequestBody UpdateFundsRequestDTO request) {
         return ResponseEntity.ok(userService.addFunds(request));
+    }
+
+    @GetMapping("/{userId}/portfolio")
+    public ResponseEntity<PortfolioResponseDTO> getPortfolio(
+            @PathVariable UUID userId) {
+
+        return ResponseEntity.ok(userService.getPortfolio(userId));
     }
 }

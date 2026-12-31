@@ -1,5 +1,7 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
+import com.pirimid.interns.stocktrading.DTO.portfolio.HoldingResponseDTO;
+import com.pirimid.interns.stocktrading.DTO.portfolio.PortfolioResponseDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UpdateFundsRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.CreateUserRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.user.UserResponseDTO;
@@ -8,10 +10,12 @@ import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
 import com.pirimid.interns.stocktrading.model.User;
 import com.pirimid.interns.stocktrading.repository.UserRepository;
 import com.pirimid.interns.stocktrading.service.UserService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -64,5 +68,24 @@ public class UserServiceImpl implements UserService {
     {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PortfolioResponseDTO getPortfolio(UUID userId) {
+        User user = getUserOrThrow(userId);
+
+        List<HoldingResponseDTO> holdings = user.getAllHoldings()
+                .values()
+                .stream()
+                .map(HoldingResponseDTO::from)
+                .toList();
+
+        BigDecimal totalInvestedAmount = holdings.stream()
+                .map(HoldingResponseDTO::investedAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return new PortfolioResponseDTO(user.getUserId(), user.getUsername(), user.getAvailableFunds(),
+                totalInvestedAmount, holdings);
     }
 }
