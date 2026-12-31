@@ -1,13 +1,14 @@
 package com.pirimid.interns.stocktrading.controller;
 
 import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
-import com.pirimid.interns.stocktrading.DTO.stock.LiveStockResponseDTO;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.service.StockService;
+import com.pirimid.interns.stocktrading.service.impl.StockStreamService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.UUID;
 
@@ -26,6 +28,7 @@ import java.util.UUID;
 @Validated
 public class StockController {
     private final StockService stockService;
+    private final StockStreamService stockStreamService;
 
     @PostMapping
     public ResponseEntity<Stock> createStock(@RequestBody @Valid CreateStockRequestDTO request) {
@@ -45,9 +48,11 @@ public class StockController {
         return ResponseEntity.ok(stock);
     }
 
-    @GetMapping("/live")
-    public ResponseEntity<LiveStockResponseDTO> getLiveStockPrice(@RequestParam @NotBlank String stockCode) {
-        LiveStockResponseDTO response = stockService.getLiveStockPrice(stockCode);
-        return ResponseEntity.ok(response);
+    @GetMapping(
+            value = "/live",
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE
+    )
+    public SseEmitter getLiveStockPrice(@RequestParam @NotBlank String stockCode) {
+        return stockStreamService.subscribe(stockCode);
     }
 }

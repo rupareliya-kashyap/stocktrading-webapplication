@@ -1,6 +1,5 @@
 package com.pirimid.interns.stocktrading.model.payments;
 
-import com.pirimid.interns.stocktrading.model.Status;
 import com.pirimid.interns.stocktrading.model.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,7 +1,7 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
 import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
-import com.pirimid.interns.stocktrading.DTO.stock.LiveStockResponseDTO;
+import com.pirimid.interns.stocktrading.DTO.stock.LiveStockDTO;
 import com.pirimid.interns.stocktrading.exceptions.AlreadyExistsException;
 import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
 import com.pirimid.interns.stocktrading.model.Stock;
@@ -49,10 +49,10 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
-    public LiveStockResponseDTO getLiveStockPrice(String stockCode) {
+    public LiveStockDTO getLiveStockPrice(String stockCode) {
         Stock stock = findByStockCode(stockCode);
         BigDecimal currentPrice = stockPriceService.getCurrentPrice(stock);
 
-        return LiveStockResponseDTO.from(stock, currentPrice);
+        return LiveStockDTO.from(stock, currentPrice);
     }
 }
