@@ -59,7 +59,8 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private User getUserOrThrow(UUID userId)
+    @Override
+    public User getUserOrThrow(UUID userId)
     {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
