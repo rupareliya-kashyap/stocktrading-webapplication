@@ -35,9 +35,9 @@ public class Stock {
     private String category;
 
     public Stock(String stockCode, String company, String category) {
-        this.stockCode = Objects.requireNonNull(stockCode, "stockCode must not be null").toUpperCase(Locale.ROOT);
-        this.company = Objects.requireNonNull(company, "company must not be null");
-        this.category = Objects.requireNonNull(category, "category must not be null");
+        this.stockCode = stockCode.toUpperCase(Locale.ROOT);
+        this.company = company;
+        this.category = category;
     }
 
     @Override
