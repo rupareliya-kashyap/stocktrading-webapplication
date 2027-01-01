@@ -4,6 +4,7 @@ import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
 import com.pirimid.interns.stocktrading.DTO.stock.LiveStockDTO;
 import com.pirimid.interns.stocktrading.exceptions.AlreadyExistsException;
 import com.pirimid.interns.stocktrading.exceptions.ResourceNotFoundException;
+import com.pirimid.interns.stocktrading.market.data.provider.MarketDataProvider;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.repository.StockRepository;
 import com.pirimid.interns.stocktrading.service.StockService;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -20,6 +22,7 @@ import java.util.UUID;
 public class StockServiceImpl implements StockService {
     private final StockRepository stockRepository;
     private final StockPriceService stockPriceService;
+    private final Optional<MarketDataProvider> marketDataProvider;
 
     @Override
     @Transactional
@@ -32,7 +35,9 @@ public class StockServiceImpl implements StockService {
             throw new AlreadyExistsException("Company '" + request.company() + "' already exists");
         }
         Stock stock = CreateStockRequestDTO.to(request);
-        return stockRepository.save(stock);
+        Stock saved = stockRepository.save(stock);
+        marketDataProvider.ifPresent(provider -> provider.addStock(saved));
+        return saved;
     }
 
     @Override
@@ -51,7 +56,7 @@ public class StockServiceImpl implements StockService {
     @Override
     public LiveStockDTO getLiveStockPrice(String stockCode) {
         Stock stock = findByStockCode(stockCode);
-        BigDecimal currentPrice = stockPriceService.getCurrentPrice(stock);
+        BigDecimal currentPrice = stockPriceService.getCurrentPrice(stock.getStockCode());
 
         return LiveStockDTO.from(stock, currentPrice);
     }
