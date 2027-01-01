@@ -27,7 +27,11 @@ public class StockPriceService {
         });
     }
 
-    public void updatePrice(String stockCode, BigDecimal newPrice) {
+    public boolean updatePrice(String stockCode, BigDecimal newPrice) {
+        if (latestPrices.containsKey(stockCode) && latestPrices.get(stockCode).compareTo(newPrice) == 0) {
+            return false;  // no change in price
+        }
         latestPrices.put(stockCode, newPrice);
+        return true;
     }
 }
