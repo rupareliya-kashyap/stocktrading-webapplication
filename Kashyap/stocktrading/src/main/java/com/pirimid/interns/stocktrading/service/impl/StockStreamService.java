@@ -76,7 +76,7 @@ public class StockStreamService {
         });
 
         // Send initial price immediately on connect
-        BigDecimal currentPrice = stockPriceService.getCurrentPrice(stock);
+        BigDecimal currentPrice = stockPriceService.getCurrentPrice(stock.getStockCode());
         LiveStockDTO initialData = LiveStockDTO.from(stock, currentPrice);
         sendEvent(
                 correctStockCode,

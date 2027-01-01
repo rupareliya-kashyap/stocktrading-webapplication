@@ -1,7 +1,6 @@
 package com.pirimid.interns.stocktrading.service.impl;
 
 import com.pirimid.interns.stocktrading.repository.StockPriceRepository;
-import com.pirimid.interns.stocktrading.model.Stock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,17 +17,17 @@ public class StockPriceService {
     private final StockPriceRepository stockPriceRepository;
     private final ConcurrentHashMap<String, BigDecimal> latestPrices = new ConcurrentHashMap<>();
 
-    public BigDecimal getCurrentPrice(Stock stock) {
-        return latestPrices.computeIfAbsent(stock.getStockCode(), code -> {
+    public BigDecimal getCurrentPrice(String stockCode) {
+        return latestPrices.computeIfAbsent(stockCode, code -> {
             try {
-                return stockPriceRepository.getLatestPrice(stock).orElse(DEFAULT_PRICE);
+                return stockPriceRepository.getLatestPrice(stockCode).orElse(DEFAULT_PRICE);
             } catch (IOException e) {
                 return DEFAULT_PRICE;
             }
         });
     }
 
-    public void updatePrice(Stock stock, BigDecimal newPrice) {
-        latestPrices.put(stock.getStockCode(), newPrice);
+    public void updatePrice(String stockCode, BigDecimal newPrice) {
+        latestPrices.put(stockCode, newPrice);
     }
 }

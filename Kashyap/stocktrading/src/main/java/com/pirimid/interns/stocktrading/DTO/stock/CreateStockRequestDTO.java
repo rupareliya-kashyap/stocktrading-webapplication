@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record CreateStockRequestDTO(
         @NotBlank
         @Size(min = 1, max = 10)
-        @Pattern(regexp = "^[A-Za-z0-9.]+$")
+        @Pattern(regexp = "^[A-Za-z0-9/.]+$")
         String stockCode,
 
         @NotBlank

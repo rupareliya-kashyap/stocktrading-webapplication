@@ -1,7 +1,6 @@
 package com.pirimid.interns.stocktrading.repository;
 
 import com.pirimid.interns.stocktrading.DTO.stock.PriceEntry;
-import com.pirimid.interns.stocktrading.model.Stock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -12,10 +11,8 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,31 +33,30 @@ public class FileStockPriceRepository implements StockPriceRepository {
         Files.createDirectories(this.directory);
     }
 
-    private Path getFilePath(Stock stock) {
-        String symbol = stock.getStockCode();
-
-        if (!symbol.matches("[A-Z0-9._-]+")) {
-            throw new IllegalArgumentException("Invalid stock symbol: " + symbol);
+    private Path getFilePath(String stockCode) {
+        if (!stockCode.matches("[A-Z0-9._/-]+")) {
+            throw new IllegalArgumentException("Invalid stock symbol: " + stockCode);
         }
 
-        return directory.resolve(symbol.toLowerCase() + "_stock.txt");
+        String safeFileName = stockCode.replace('/', '_').toLowerCase();
+        return directory.resolve(safeFileName + "_stock.txt");
     }
 
-    private Object getLock(Stock stock) {
+    private Object getLock(String stockCode) {
         return fileLocks.computeIfAbsent(
-                stock.getStockCode(),
+                stockCode,
                 key -> new Object()
         );
     }
 
     @Override
-    public void savePrice(Stock stock, Instant timestamp, BigDecimal price) throws IOException {
+    public void savePrice(String stockCode, Instant timestamp, BigDecimal price) throws IOException {
         if (price == null || price.signum() <= 0) {
             throw new IllegalArgumentException("Invalid stock price");
         }
 
-        synchronized (getLock(stock)) {
-            Path file = getFilePath(stock);
+        synchronized (getLock(stockCode)) {
+            Path file = getFilePath(stockCode);
 
             if (Files.notExists(file) || Files.size(file) == 0) {
                 Files.writeString(
@@ -93,18 +89,18 @@ public class FileStockPriceRepository implements StockPriceRepository {
         Map<String, List<PriceEntry>> groupedByStock = new LinkedHashMap<>();
         for (PriceEntry entry : entries) {
             if (entry.price() == null || entry.price().signum() <= 0) {
-                throw new IllegalArgumentException("Invalid stock price for " + entry.stock().getStockCode());
+                throw new IllegalArgumentException("Invalid stock price for " + entry.stockCode());
             }
-            groupedByStock.computeIfAbsent(entry.stock().getStockCode(), key -> new ArrayList<>())
+            groupedByStock.computeIfAbsent(entry.stockCode(), key -> new ArrayList<>())
                     .add(entry);
         }
 
         for (List<PriceEntry> stockEntries : groupedByStock.values()) {
-            Stock stock = stockEntries.get(0).stock();
+            String stockCode = stockEntries.get(0).stockCode();
             StringBuilder buffer = new StringBuilder();
 
-            synchronized (getLock(stock)) {
-                Path file = getFilePath(stock);
+            synchronized (getLock(stockCode)) {
+                Path file = getFilePath(stockCode);
                 if (Files.notExists(file) || Files.size(file) == 0) {
                     buffer.append(HEADER).append(System.lineSeparator());
                 }
@@ -126,9 +122,9 @@ public class FileStockPriceRepository implements StockPriceRepository {
     }
 
     @Override
-    public Optional<BigDecimal> getLatestPrice(Stock stock) throws IOException {
-        synchronized (getLock(stock)) {
-            Path file = getFilePath(stock);
+    public Optional<BigDecimal> getLatestPrice(String stockCode) throws IOException {
+        synchronized (getLock(stockCode)) {
+            Path file = getFilePath(stockCode);
 
             if (Files.notExists(file) || Files.size(file) == 0) {
                 return Optional.empty();
