@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -85,7 +86,10 @@ public class TwelveDataMarketProvider extends TextWebSocketHandler implements Ma
     @EventListener(ApplicationReadyEvent.class)
     @Order(2)
     public void connect() {
-        if (stopped || isConnected() || !connecting.compareAndSet(false, true)) {
+        if (stopped || isConnected() || 
+            trackedStocks.isEmpty() ||
+            !connecting.compareAndSet(false, true)
+        ) {
             return;
         }
 
@@ -137,28 +141,30 @@ public class TwelveDataMarketProvider extends TextWebSocketHandler implements Ma
 
     @Override
     public void addStock(Stock stock) {
-        String stockCode = stock.getStockCode().trim().toUpperCase(Locale.ROOT);
-        trackedStocks.put(stockCode, stock);
-        fetchInitialPrices(List.of(stockCode));
+        CompletableFuture.runAsync(() -> {
+            String stockCode = stock.getStockCode().trim().toUpperCase(Locale.ROOT);
+            trackedStocks.put(stockCode, stock);
+            fetchInitialPrices(List.of(stockCode));
 
-        WebSocketSession current = this.session;
-        if (current == null || !current.isOpen()) {
-            log.info("Tracked new stock {}; will subscribe when WebSocket connects", stockCode);
-            return;
-        }
+            WebSocketSession current = this.session;
+            if (current == null || !current.isOpen()) {
+                log.info("Tracked new stock {}; will subscribe when WebSocket connects", stockCode);
+                return;
+            }
 
-        try {
-            String subscription = objectMapper.writeValueAsString(
-                    Map.of(
-                            "action", "subscribe",
-                            "params", Map.of("symbols", stockCode)
-                    )
-            );
-            sendSafely(current, new TextMessage(subscription));
-            log.info("Subscribed to newly added stock: {}", stockCode);
-        } catch (IOException | IllegalStateException ex) {
-            log.warn("Failed to subscribe to newly added stock {}: {}", stockCode, ex.getMessage());
-        }
+            try {
+                String subscription = objectMapper.writeValueAsString(
+                        Map.of(
+                                "action", "subscribe",
+                                "params", Map.of("symbols", stockCode)
+                        )
+                );
+                sendSafely(current, new TextMessage(subscription));
+                log.info("Subscribed to newly added stock: {}", stockCode);
+            } catch (IOException | IllegalStateException ex) {
+                log.warn("Failed to subscribe to newly added stock {}: {}", stockCode, ex.getMessage());
+            }
+        });
     }
 
     @Override

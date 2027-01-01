@@ -42,7 +42,7 @@ public class PricePersistenceBuffer {
 
         try {
             stockPriceRepository.savePrices(batch);
-        } catch (IOException ex) {
+        } catch (IOException | RuntimeException ex) {
             log.error("Failed to save price batch of size {}", batch.size(), ex);
         }
     }

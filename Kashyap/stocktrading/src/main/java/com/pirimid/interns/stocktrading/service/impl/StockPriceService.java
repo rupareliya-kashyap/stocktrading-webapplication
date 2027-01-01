@@ -28,10 +28,16 @@ public class StockPriceService {
     }
 
     public boolean updatePrice(String stockCode, BigDecimal newPrice) {
-        if (latestPrices.containsKey(stockCode) && latestPrices.get(stockCode).compareTo(newPrice) == 0) {
-            return false;  // no change in price
-        }
-        latestPrices.put(stockCode, newPrice);
-        return true;
+        boolean[] changed = {false};
+
+        latestPrices.compute(stockCode, (key, currentPrice) -> {
+            if (currentPrice == null || currentPrice.compareTo(newPrice) != 0) {
+                changed[0] = true;
+                return newPrice;
+            }
+            return currentPrice;
+        });
+
+        return changed[0];
     }
 }
