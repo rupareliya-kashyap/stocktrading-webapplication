@@ -9,6 +9,9 @@ public record PortfolioResponseDTO(
         String username,
         BigDecimal availableFunds,
         BigDecimal totalInvestedAmount,
+        BigDecimal totalCurrentValue,
+        BigDecimal totalProfitLoss,
+        BigDecimal totalProfitLossPercentage,
         List<HoldingResponseDTO> holdings
 
 ) {
