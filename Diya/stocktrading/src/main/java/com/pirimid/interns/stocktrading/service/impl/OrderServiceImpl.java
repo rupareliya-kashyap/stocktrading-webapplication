@@ -7,6 +7,7 @@ import com.pirimid.interns.stocktrading.exceptions.TradeRejectedException;
 import com.pirimid.interns.stocktrading.model.*;
 import com.pirimid.interns.stocktrading.repository.OrderRepository;
 import com.pirimid.interns.stocktrading.service.OrderService;
+import com.pirimid.interns.stocktrading.service.StockPriceService;
 import com.pirimid.interns.stocktrading.service.StockService;
 import com.pirimid.interns.stocktrading.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final UserService userService;
     private final StockService stockService;
+    private final StockPriceService stockPriceService;
 
     @Override
     @Transactional
@@ -76,11 +78,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private BigDecimal getCurrentPrice(Stock stock) {
-        BigDecimal price = stock.getInitialPrice();
-        if (price == null || price.signum() <= 0) {
-            throw new IllegalStateException("Invalid stock price");
-        }
-        return price;
+        return stockPriceService.getCurrentPrice(stock.getStockSymbol());
     }
 
     private BigDecimal calculateTotalAmount(BigDecimal price, int quantity) {
