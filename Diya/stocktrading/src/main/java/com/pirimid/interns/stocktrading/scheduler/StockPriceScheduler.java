@@ -1,5 +1,6 @@
 package com.pirimid.interns.stocktrading.scheduler;
 
+import com.pirimid.interns.stocktrading.event.StockCreatedEvent;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.service.StockPriceService;
 import com.pirimid.interns.stocktrading.service.StockService;
@@ -10,6 +11,8 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
@@ -48,5 +51,14 @@ public class StockPriceScheduler implements ApplicationRunner {
         } catch (RuntimeException e) {
             log.error("Failed to update price for {}", stock.getStockSymbol(), e);
         }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleStockCreated(StockCreatedEvent event) {
+
+        registerStock(event.stock());
+
+        log.info("Price generation started for {}",
+                event.stock().getStockSymbol());
     }
 }

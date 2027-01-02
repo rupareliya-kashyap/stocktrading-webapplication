@@ -1,6 +1,7 @@
 package com.pirimid.interns.stocktrading.controller;
 
 import com.pirimid.interns.stocktrading.DTO.stock.CreateStockRequestDTO;
+import com.pirimid.interns.stocktrading.DTO.stock.StockResponseDTO;
 import com.pirimid.interns.stocktrading.model.Stock;
 import com.pirimid.interns.stocktrading.service.StockService;
 import jakarta.validation.Valid;
@@ -26,26 +27,26 @@ public class StockController {
     }
 
     @GetMapping("/{stockId}")
-    public ResponseEntity<Stock> getStockById(@PathVariable UUID stockId)
+    public ResponseEntity<StockResponseDTO> getStockById(@PathVariable UUID stockId)
     {
-        return ResponseEntity.ok(stockService.findByStockId(stockId));
+        return ResponseEntity.ok(stockService.getStockDetailsById(stockId));
     }
 
     @GetMapping("/stockSymbol")
-    public ResponseEntity<Stock> findByStockSymbol(@RequestParam @NotBlank String symbol)
+    public ResponseEntity<StockResponseDTO> findByStockSymbol(@RequestParam @NotBlank String symbol)
     {
-        return ResponseEntity.ok(stockService.findByStockSymbol(symbol));
+        return ResponseEntity.ok(stockService.getStockDetailsBySymbol(symbol));
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<Stock>> getAllStocks()
+    public ResponseEntity<List<StockResponseDTO>> getAllStocks()
     {
-        return ResponseEntity.ok(stockService.getAllStocks());
+        return ResponseEntity.ok(stockService.getAllStockDetails());
     }
 
     @GetMapping("/category")
-    public ResponseEntity<List<Stock>> findByCategory(@RequestParam @NotBlank String category)
+    public ResponseEntity<List<StockResponseDTO>> findByCategory(@RequestParam @NotBlank String category)
     {
-        return ResponseEntity.ok(stockService.findByCategory(category));
+        return ResponseEntity.ok(stockService.getStockDetailsByCategory(category));
     }
 }

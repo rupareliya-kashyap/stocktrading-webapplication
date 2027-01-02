@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -35,12 +36,17 @@ public class StockPriceServiceImpl implements StockPriceService {
 
     @Override
     public BigDecimal getCurrentPrice(String stockSymbol) {
+        return findCurrentPrice(stockSymbol)
+                .orElseThrow(() -> new IllegalStateException("Stock price unavailable for " + stockSymbol));
+    }
 
+    @Override
+    public Optional<BigDecimal> findCurrentPrice(String stockSymbol) {
         try {
-            return stockPriceRepository.readLatestPrice(stockSymbol).orElseThrow(() ->
-                    new IllegalStateException("Stock price unavailable for " + stockSymbol));
+            return stockPriceRepository.readLatestPrice(stockSymbol);
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to read price for " + stockSymbol, e);
+            throw new UncheckedIOException(
+                    "Failed to read price for " + stockSymbol, e);
         }
     }
 }
